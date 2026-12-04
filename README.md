@@ -1,4 +1,4 @@
-# File Handling with Exception Handling 2
+# File Handling 3 – One Field Per Line
 
 Python File handling
 https://drive.google.com/file/d/1sIv9rb6PizW9sfts9eVu0BkLYWLjysiT/view
@@ -10,37 +10,54 @@ https://drive.google.com/file/d/1JaPWKbfL4jOw8IPTJo67dFypR-BhDm3t/view?usp=shari
 
 - **Every** function must use exception handling (`try` / `except:`). A test
   checks for it.
-- Your program must **never crash** — catch the error and do what the exercise says.
 - Functions **return** their answer. Only print the messages the exercise asks for.
 - Always **close** a file when you have finished with it.
 
-## Before you start: try / except
+## Before you start: reading one field per line
 
-Put code that **might fail** inside `try:`. If it fails, Python jumps to
-`except:` instead of crashing.
+`players.txt` stores 2 lines for each player — name, then score:
 
-    try:
-        File = open("data.txt", "r")
-        print(File.read())
-        File.close()
-    except:
-        print("File not found")
+    Anu
+    85
+    Bat
+    62
 
-One `except:` catches **every** error, so it cannot tell you *which* thing
-went wrong. If you need different messages, use a separate `try` for each step:
+**`readline()` reads the next line**
 
-    try:
-        Mark = int(Text)
-    except:
-        print("Not a number")
-        return False
-    try:
-        File = open("marks.txt", "a")
-        File.write(str(Mark) + "\n")
-        File.close()
-    except:
-        print("Cannot save")
-        return False
+Each call to `File.readline()` reads **one** line and moves on to the next.
+The line ends with `"\n"`, so always use `.strip()`:
+
+    File = open("players.txt", "r")
+    Name = File.readline().strip()          # "Anu"
+    Score = int(File.readline().strip())    # 85
+    Name = File.readline().strip()          # "Bat"
+
+**The end of the file**
+
+At the end of the file, `readline()` returns an **empty string** `""`.
+So you can read records until the first field is `""`:
+
+    Name = File.readline().strip()          # read the first field
+    while Name != "":
+        Score = int(File.readline().strip())    # read the other fields
+        print(Name, Score)
+        Name = File.readline().strip()      # read the NEXT first field
+
+The last line inside the loop is very important. If you forget it, `Name` never
+changes and the loop never ends.
+
+**Storing the records**
+
+Store each record as a list inside a list (a 2D list):
+
+    Players.append([Name, Score])     →   [["Anu", 85], ["Bat", 62]]
+
+**Writing one field per line**
+
+Write each field followed by `"\n"`. Numbers must be changed to strings first:
+
+    File.write(Name + "\n")
+    File.write(str(Score) + "\n")
 
 ---
 
@@ -48,30 +65,34 @@ went wrong. If you need different messages, use a separate `try` for each step:
 
 **Problem:**
 
-`CountWords(FileName)`
+`ReadPlayers(FileName)`
 
-- Return the number of **words** in the file
-- Words are separated by spaces or new lines
-- If the file does not exist, output `File not found` and return `-1`
+The file stores players, 2 lines for each player: **name**, **score**.
+The number of players is not known.
 
-*Hint:* `Text.split()` (with nothing in the brackets) splits on **any** spaces
-and new lines, and ignores extra spaces.
+- Return a 2D list `[[Name, Score], ...]` in the same order as the file
+- `Score` must be an **integer**
+- If the file does not exist, output `File not found` and return `[]`
 
 **Example:**
 
-`story.txt` contains:
+`players.txt` contains:
 
-    The cat sat
-    on the mat
+    Anu
+    85
+    Bat
+    62
+    Tom
+    40
 
     Input:
-      print(CountWords("story.txt"))
-      print(CountWords("missing.txt"))
+      print(ReadPlayers("players.txt"))
+      print(ReadPlayers("missing.txt"))
 
     Output:
-      6
+      [['Anu', 85], ['Bat', 62], ['Tom', 40]]
       File not found
-      -1
+      []
 
 ---
 
@@ -79,38 +100,42 @@ and new lines, and ignores extra spaces.
 
 **Problem:**
 
-`AverageOfFile(FileName)`
+`ReadQuestions(FileName)`
 
-The file holds one value on each line. Most are whole numbers, but some are not.
+A quiz file stores questions, 3 lines for each question: **question**,
+**answer**, **points**. The number of questions is not known.
 
-- Return the **average** of the whole numbers, rounded to 2 decimal places:
-  `round(Total / Count, 2)`
-- **Skip** any line that is not a whole number (use `try` / `except:` inside the loop)
-- If there are **no** whole numbers, `Total / Count` divides by 0 and fails.
-  Catch it, output `No numbers` and return `0`
-- If the file does not exist, output `File not found` and return `-1`
+The class `Question` is already written for you at the top of `assignment.py`:
+
+    Question(Text, Answer, Points)
+    GetText()     GetAnswer()     GetPoints()
+
+- Create a `Question` object for each question in the file
+- `Points` must be an **integer**. `Answer` stays a **string**
+- Return a list of the `Question` objects, in the same order as the file
+- If the file does not exist, output `File not found` and return `[]`
 
 **Example:**
 
-`marks.txt` contains:
+`questions.txt` contains:
 
+    2*2
+    4
     10
-    abc
+    Capital of Mongolia
+    Ulaanbaatar
     20
 
     Input:
-      print(AverageOfFile("marks.txt"))
-      print(AverageOfFile("words.txt"))
-      print(AverageOfFile("missing.txt"))
+      Questions = ReadQuestions("questions.txt")
+      print(len(Questions))
+      print(Questions[1].GetText())
+      print(Questions[1].GetPoints())
 
     Output:
-      15.0
-      No numbers
-      0
-      File not found
-      -1
-
-(`words.txt` has no whole numbers in it.)
+      2
+      Capital of Mongolia
+      20
 
 ---
 
@@ -118,40 +143,33 @@ The file holds one value on each line. Most are whole numbers, but some are not.
 
 **Problem:**
 
-`AddScore(FileName, Name, Score)`
+`WritePlayers(FileName, Players)`
 
-`Score` is a **string**, as if the user typed it in, for example `"85"`.
+`Players` is a 2D list `[[Name, Score], ...]`.
 
-- Change `Score` to an integer
-- **Add** the line `Name,Score` to the **end** of the file — keep the old lines
+- Write the players to the file, 2 lines for each player: **name**, **score**
+  (the same format as Exercise 1)
+- Any old contents of the file are **replaced**
 - Return `True`
-- If `Score` is not a whole number, output `Invalid score`, return `False`
-  and write **nothing**
-- If the file cannot be opened, output `Cannot save` and return `False`
-
-*Hint:* use **two** `try` blocks — the first for `int(Score)`, the second for
-the file. Do the first one **before** you open the file, so a bad score writes nothing.
+- If the file cannot be written, output `Cannot save` and return `False`
 
 **Example:**
 
-`scores.txt` contains `Tom,40`.
-
     Input:
-      print(AddScore("scores.txt", "Anu", "85"))
-      print(AddScore("scores.txt", "Bat", "eighty"))
-      print(AddScore("no_folder/scores.txt", "Anu", "85"))
+      print(WritePlayers("new.txt", [["Anu", 85], ["Bat", 62]]))
+      print(WritePlayers("no_folder/new.txt", [["Anu", 85]]))
 
     Output:
       True
-      Invalid score
-      False
       Cannot save
       False
 
-`scores.txt` now contains:
+`new.txt` now contains:
 
-    Tom,40
-    Anu,85
+    Anu
+    85
+    Bat
+    62
 
 ---
 
@@ -159,36 +177,53 @@ the file. Do the first one **before** you open the file, so a bad score writes n
 
 **Problem:**
 
-`FindScore(FileName, Name)`
+`ReadEmployees(FileName)`
 
-Each line of the file should be `Name,Score`.
+The file stores employees. **Not every employee has the same number of lines.**
 
-- Return the score (as an **integer**) of the first **valid** line for `Name`
-- Return `-1` if `Name` is not found
-- **Skip** bad lines — use `try` / `except:` inside the loop:
-    - no comma (`Bold`) → `Parts[1]` fails
-    - score is not a whole number (`Anu,abc`) → `int()` fails
-- If the file does not exist, output `File not found` and return `-1`
+- Every employee has: **employee ID**, **hourly pay**, then **job title**
+- A manager also has a **bonus** line, between the hourly pay and the job title
+
+For example, `employees.txt`:
+
+    E01          ← employee ID
+    12.5         ← hourly pay
+    Cleaner      ← job title       (no bonus)
+    E02          ← employee ID
+    20           ← hourly pay
+    150          ← bonus           (a manager)
+    Manager      ← job title
+    E03
+    15.75
+    Cook
+
+Return a 2D list `[[ID, Pay, Title, Bonus], ...]`:
+
+- `Pay` and `Bonus` are **real numbers** — use `float()`
+- If an employee has no bonus, `Bonus` is `0`
+- If the file does not exist, output `File not found` and return `[]`
+
+**How do you know if the third line is a bonus or a job title?**
+
+Try to change it to a number:
+
+    Temp = File.readline().strip()
+    try:
+        Bonus = float(Temp)                 # it worked - Temp was a bonus,
+        Title = File.readline().strip()     # so the title is on the next line
+    except:
+        Bonus = 0                           # it failed - Temp was the title
+        Title = Temp
+
+Here `try` / `except:` is not used for an error — it is used to **decide**
+what the line is. (Cambridge used this in the 2023 Paper 4.)
 
 **Example:**
 
-`scores.txt` contains:
-
-    Bold
-    Anu,abc
-    Nomin,70
-    Anu,85
-
     Input:
-      print(FindScore("scores.txt", "Nomin"))
-      print(FindScore("scores.txt", "Anu"))
-      print(FindScore("scores.txt", "Bold"))
+      print(ReadEmployees("employees.txt"))
 
     Output:
-      70
-      85
-      -1
+      [['E01', 12.5, 'Cleaner', 0], ['E02', 20.0, 'Manager', 150.0], ['E03', 15.75, 'Cook', 0]]
 
-`Anu,abc` is skipped, so the answer for `Anu` comes from the line `Anu,85`.
-
-*Hint:* do not close the file inside the loop unless you are returning straight away.
+---

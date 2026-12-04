@@ -3,6 +3,11 @@
 import pytest
 
 HINTS = [
+    ["Timeout",
+     "Your code got stuck in a loop that never ends.\n"
+     "Inside the while loop, did you read the NEXT first line at the end?\n"
+     "    Name = File.readline().strip()"],
+
     ["No such file",
      "Your code crashed because the file does not exist.\n"
      "Put open() inside  try:  and add an  except:  block."],
@@ -11,21 +16,13 @@ HINTS = [
      "Your code crashed because the file could not be opened for writing.\n"
      "Put open() inside  try:  and add an  except:  block."],
 
-    ["invalid literal for int()",
-     "int() was given text that is not a whole number, and your code crashed.\n"
-     "Put int() inside  try:  and add an  except:  block."],
+    ["has no attribute 'Get",
+     "Each item in your list must be a Question object, not a list.\n"
+     "Create it like this:  Question(Text, Answer, Points)"],
 
-    ["division by zero",
-     "You divided by 0 - there were no numbers to count.\n"
-     "Put the division inside  try:  and add an  except:  block."],
-
-    ["closed file",
-     "You closed the file and then tried to read it again.\n"
-     "Only close the file when you have finished reading it."],
-
-    ["index out of range",
-     "A line had no comma, so Parts[1] does not exist.\n"
-     "Put that code inside  try:  and add an  except:  block."],
+    ["can only concatenate str",
+     "You tried to join a string and a number with +.\n"
+     "Change the number into a string first:  str(Score)"],
 
     ["'NoneType' object",
      "Something is None (nothing). A function probably forgot to 'return'\n"

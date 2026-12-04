@@ -216,7 +216,7 @@ Try to change it to a number:
         Title = Temp
 
 Here `try` / `except:` is not used for an error — it is used to **decide**
-what the line is. (Cambridge used this in the 2023 Paper 4.)
+what the line is. 
 
 **Example:**
 

@@ -1,0 +1,175 @@
+name: Autograding Tests
+
+on:
+  push:
+    paths:
+      - 'assignment.py'
+      - 'test_assignment.py'
+  workflow_dispatch:
+
+permissions:
+  checks: write
+  actions: read
+  contents: read
+
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install pytest
+        run: pip install -r requirements.txt
+
+      - name: Ex 1 - CountWords
+        id: ex1_count_words
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 1 - CountWords
+          command: pytest test_assignment.py::test1_count_words
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 1 - Empty file
+        id: ex1_empty_file
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 1 - Empty file
+          command: pytest test_assignment.py::test1_empty_file
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 1 - File not found
+        id: ex1_file_not_found
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 1 - File not found
+          command: pytest test_assignment.py::test1_file_not_found
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 2 - AverageOfFile
+        id: ex2_average
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 2 - AverageOfFile
+          command: pytest test_assignment.py::test2_average
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 2 - Skips bad lines
+        id: ex2_skips_bad_lines
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 2 - Skips bad lines
+          command: pytest test_assignment.py::test2_skips_bad_lines
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 2 - No numbers
+        id: ex2_no_numbers
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 2 - No numbers
+          command: pytest test_assignment.py::test2_no_numbers
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 2 - File not found
+        id: ex2_file_not_found
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 2 - File not found
+          command: pytest test_assignment.py::test2_file_not_found
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 3 - AddScore
+        id: ex3_add_score
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 3 - AddScore
+          command: pytest test_assignment.py::test3_add_score
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 3 - Keeps old lines
+        id: ex3_keeps_old_lines
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 3 - Keeps old lines
+          command: pytest test_assignment.py::test3_keeps_old_lines
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 3 - Invalid score
+        id: ex3_invalid_score
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 3 - Invalid score
+          command: pytest test_assignment.py::test3_invalid_score
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 3 - Cannot save
+        id: ex3_cannot_save
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 3 - Cannot save
+          command: pytest test_assignment.py::test3_cannot_save
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 4 - FindScore
+        id: ex4_find_score
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 4 - FindScore
+          command: pytest test_assignment.py::test4_find_score
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 4 - Skips bad lines
+        id: ex4_skips_bad_lines
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 4 - Skips bad lines
+          command: pytest test_assignment.py::test4_skips_bad_lines
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 4 - File not found
+        id: ex4_file_not_found
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 4 - File not found
+          command: pytest test_assignment.py::test4_file_not_found
+          timeout: 2
+          max-score: 1
+
+      - name: Autograding Reporter
+        uses: classroom-resources/autograding-grading-reporter@v1
+        env:
+          EX1_COUNT_WORDS_RESULTS: "${{ steps.ex1_count_words.outputs.result }}"
+          EX1_EMPTY_FILE_RESULTS: "${{ steps.ex1_empty_file.outputs.result }}"
+          EX1_FILE_NOT_FOUND_RESULTS: "${{ steps.ex1_file_not_found.outputs.result }}"
+          EX2_AVERAGE_RESULTS: "${{ steps.ex2_average.outputs.result }}"
+          EX2_SKIPS_BAD_LINES_RESULTS: "${{ steps.ex2_skips_bad_lines.outputs.result }}"
+          EX2_NO_NUMBERS_RESULTS: "${{ steps.ex2_no_numbers.outputs.result }}"
+          EX2_FILE_NOT_FOUND_RESULTS: "${{ steps.ex2_file_not_found.outputs.result }}"
+          EX3_ADD_SCORE_RESULTS: "${{ steps.ex3_add_score.outputs.result }}"
+          EX3_KEEPS_OLD_LINES_RESULTS: "${{ steps.ex3_keeps_old_lines.outputs.result }}"
+          EX3_INVALID_SCORE_RESULTS: "${{ steps.ex3_invalid_score.outputs.result }}"
+          EX3_CANNOT_SAVE_RESULTS: "${{ steps.ex3_cannot_save.outputs.result }}"
+          EX4_FIND_SCORE_RESULTS: "${{ steps.ex4_find_score.outputs.result }}"
+          EX4_SKIPS_BAD_LINES_RESULTS: "${{ steps.ex4_skips_bad_lines.outputs.result }}"
+          EX4_FILE_NOT_FOUND_RESULTS: "${{ steps.ex4_file_not_found.outputs.result }}"
+        with:
+          runners: ex1_count_words,ex1_empty_file,ex1_file_not_found,ex2_average,ex2_skips_bad_lines,ex2_no_numbers,ex2_file_not_found,ex3_add_score,ex3_keeps_old_lines,ex3_invalid_score,ex3_cannot_save,ex4_find_score,ex4_skips_bad_lines,ex4_file_not_found
